@@ -19,7 +19,11 @@ The Inertia interface provides dedicated charging controls, a six-port battery d
 - Enable either reading on its own, or enable both to alternate between them every two seconds.
 - Internal resistance is displayed in milliohms (mΩ). It is shown as unavailable until a valid reading is available.
 
-**About charge progress:** the percentage represents voltage progress towards the selected charge target. It is a useful charging indicator, not a measurement of the battery's true state of charge.
+**What does charge progress (%) mean?**
+
+It is an estimate of how far the cell's measured voltage has progressed through the voltage range used for the selected charging target. It gives you a quick visual indication of charging progress.
+
+It is **not** a measurement of how much energy is stored in the battery, how much capacity remains, or a true battery state-of-charge percentage. Battery voltage does not rise in a perfectly linear way with stored capacity, so 50% on this display does not mean the battery is half full. The display only reaches **100% when the charger itself confirms that the cell is fully charged**; until then, the voltage-based estimate is capped below 100%.
 
 ## Settings menu
 
@@ -34,11 +38,12 @@ The menu contains four options, each shown as ON or OFF:
 
 ### Opening and using the menu
 
-- From the main screen, **hold both buttons together** to open the menu.
-- **Tap the right button** to move the selection to the next item.
-- **Hold the left button** to switch the selected item between ON and OFF.
-- **Hold both buttons together** again to exit the menu.
-- Changes take effect as you make them and are saved when you exit.
+![Three-step guide showing how to open the menu, select and change an option, and exit](docs/menu-guide.svg)
+
+1. From the main screen, **hold both buttons together** to open the menu.
+2. **Tap the right button** to move the selection to the next item.
+3. **Hold the left button** to switch the selected item between ON and OFF.
+4. **Hold both buttons together** again to exit the menu. Your changes are saved.
 
 A quick press of both buttons opens the per-port settings instead of the menu.
 
