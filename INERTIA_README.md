@@ -1,71 +1,108 @@
-# Inertia WhoopStor — OpenWS3 source build
+# Inertia FPV WhoopStor V3 — project guide
 
-This is a customised source build of OpenWS3 for the VIFLY WhoopStor V3, with the Inertia FPV two-screen interface.
+Customised firmware for the VIFLY WhoopStor V3, developed by **Inertia FPV** and based on [OpenWS3](https://github.com/openws3/openws3).
 
-The original charging, monitoring, protection and controller behaviour is retained. The Inertia changes focus on the display and user interface.
+This guide describes the Inertia interface and its user-facing features. The original OpenWS3 charging, monitoring, controller and protection functions are retained.
 
-## Display
+## Main interface
 
-**Screen 1 — charging settings**
-- Two dedicated Current and Voltage panels.
-- Current remains adjustable from 0.3 A to 1.3 A in 0.1 A steps.
-- The four original voltage presets are retained: 4.20 V, 4.35 V, 3.80 V and 3.85 V.
-- A brief green visual flash confirms a setting change, then fades back to the normal panel appearance.
+### Charging settings screen
 
-**Screen 2 — six-port dashboard**
-- Six battery cells arranged in a 3 × 2 grid.
-- Active charging cells use a pink animated background with a staggered fade, making the six ports animate independently.
-- Fully charged cells are shown in green.
-- Empty or inactive cells remain black, without the former grey pixel outlines.
-- Battery readings and status text are drawn transparently over the cell backgrounds. The background is updated without repainting text backgrounds, helping avoid flicker.
-- The banner prompts the user to hold Start/Stop when batteries are detected, or reports when no batteries are detected.
+- Dedicated Current and Voltage panels.
+- Charging current adjustable from 0.3 A to 1.3 A in 0.1 A steps.
+- Four target-voltage presets: 4.20 V, 4.35 V, 3.80 V and 3.85 V.
+- Settings are changed from the main screen while charging is stopped.
 
-## Controls
+### Six-port dashboard
 
-- Tap **left**: increase current by 0.1 A (when not running).
-- Tap **right**: cycle the four target-voltage presets (when not running).
-- Hold **right**: switch between Screen 1 and Screen 2.
-- Hold **left**: start or stop charging, using the original firmware start/stop checks.
-- Tap **both**: open the original menu.
-- Hold **both**: open the original per-port settings.
-- Original USB commands, diagnostics, charge controller, input supervision, limits, fault handling and protection logic are retained.
+The dashboard displays all six charging ports in a 3 × 2 layout.
 
-## Latest development update
+- Live battery voltage is shown for connected cells.
+- Green indicates that the charger has reported the cell fully charged.
+- Optional charge progress and internal-resistance readings can be enabled from the menu.
+- If both optional readings are enabled, the secondary reading alternates between charge progress and internal resistance every two seconds.
+- Internal resistance is shown in milliohms (mΩ). A reading is shown as unavailable until a valid measurement is available.
 
-**21 December 2026**
-- Removed the grey pixel outlines from empty battery cells for a cleaner, borderless dashboard.
-- Retained the black empty-cell background, pink active-cell animation and green fully charged state.
-- No changes were made to charging, battery detection, voltage measurement or internal-resistance measurement logic as part of this display update.
+**Charge progress is voltage-based.** Its percentage represents progress through a voltage range towards the selected target. It is not a true state-of-charge measurement and should not be interpreted as the battery's remaining capacity.
 
-The protected 8051 build completed successfully after this update:
-- Firmware image: **58,049 bytes**.
-- Available firmware area: **62,464 bytes** (the 3 KB settings sector is reserved).
-- Remaining space below the reserved settings area: **4,415 bytes**.
-- Both `build/fw.bin` and `build/openws3.html` were generated.
+## Settings menu
 
-## Build on Windows 11
+The menu contains four ON/OFF options:
+
+| Menu item | Description |
+| --- | --- |
+| BUTTON SOUND | Enables or disables the button-press beep. |
+| COMPLETION SOUND | Enables or disables the sound played when a port finishes charging. |
+| CHARGE PROGRESS | Enables or disables the voltage-based charge progress percentage on the dashboard. |
+| CELL RESISTANCE | Enables or disables the internal-resistance (IR) reading on the dashboard. |
+
+### How to open and use the menu
+
+1. From the main screen, press and **hold both buttons together** to open the menu.
+2. **Tap the right button** to move the highlight to the next menu item.
+3. **Hold the left button** to toggle the highlighted option between ON and OFF.
+4. Press and **hold both buttons together** again to exit.
+
+Menu changes apply immediately and are saved when the menu is closed.
+
+A quick press of both buttons opens the per-port settings screen instead. The long two-button hold is the menu shortcut.
+
+## Button controls
+
+### From the main screen
+
+| Action | Function |
+| --- | --- |
+| Left button — tap | Increase charging current by 0.1 A. |
+| Right button — tap | Cycle the target-voltage preset. |
+| Right button — hold | Switch between the charging settings screen and six-port dashboard. |
+| Left button — hold | Start or stop charging. |
+| Both buttons — quick press | Open per-port settings. |
+| Both buttons — hold | Open the four-option settings menu. |
+
+Current and target voltage can only be changed while charging is stopped.
+
+### Inside the menu
+
+| Action | Function |
+| --- | --- |
+| Right button — tap | Move to the next option. |
+| Left button — hold | Toggle the selected option ON/OFF. |
+| Both buttons — hold | Exit the menu and save changes. |
+
+## Building on Windows 11
 
 The firmware is built with SDCC for the 8051 target.
 
 1. Install [MSYS2](https://www.msys2.org/).
 2. Open the **MSYS2 UCRT64** terminal and install the build tools:
+
    ```sh
    pacman -S --needed make gcc python git awk diffutils
    ```
+
 3. Install SDCC 4.x for Windows. Add the folder containing `sdcc.exe` and `makebin.exe` to your PATH. Check both commands work in the MSYS2 terminal:
+
    ```sh
    sdcc --version
    makebin
    ```
+
 4. Open the project folder in the MSYS2 UCRT64 terminal and run:
+
    ```sh
    ./build_windows.sh
    ```
-5. A successful target build creates:
-   - `build/fw.bin` — firmware image
-   - `build/openws3.html` — browser-based flashing tool with the firmware bundled inside
 
-The firmware image must remain below address `0xF400) so the WhoopStor's settings sector is preserved. Do not flash an unrestricted diagnostic build. Always supervise charging and follow the battery and charger manufacturers' safety guidance.
+5. A successful target build creates:
+   - `build/fw.bin` — firmware image.
+   - `build/openws3.html` — browser-based flashing tool with the firmware bundled inside.
+
+The firmware image must remain below address `0xF400) so the WhoopStor's settings sector is preserved. Do not flash an unrestricted diagnostic build.
+
+## Safety
+
+This firmware controls a battery charger. Always supervise charging, use suitable batteries and charging settings, and follow the battery and charger manufacturers' safety guidance.
 
 ## Credits
 
