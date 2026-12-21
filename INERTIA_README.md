@@ -23,7 +23,11 @@ The dashboard displays all six charging ports in a 3 × 2 layout.
 - If both optional readings are enabled, the secondary reading alternates between charge progress and internal resistance every two seconds.
 - Internal resistance is shown in milliohms (mΩ). A reading is shown as unavailable until a valid measurement is available.
 
-**Charge progress is voltage-based.** Its percentage represents progress through a voltage range towards the selected target. It is not a true state-of-charge measurement and should not be interpreted as the battery's remaining capacity.
+**Understanding charge progress (%)**
+
+The percentage is an estimate based on the cell's measured voltage and the voltage range used for the selected charging target. It is intended as a quick visual indication of progress towards that target.
+
+It is not a measurement of stored energy, remaining capacity or true state of charge. Cell voltage does not change in a perfectly linear relationship with battery capacity, so 50% does not mean the battery is half full. The estimate stays below 100% until the charger confirms the cell's actual fully charged state; only then does the display show 100%.
 
 ## Settings menu
 
@@ -38,14 +42,14 @@ The menu contains four ON/OFF options:
 
 ### How to open and use the menu
 
+![Three-step guide showing how to open the menu, select and change an option, and exit](docs/menu-guide.svg)
+
 1. From the main screen, press and **hold both buttons together** to open the menu.
 2. **Tap the right button** to move the highlight to the next menu item.
 3. **Hold the left button** to toggle the highlighted option between ON and OFF.
-4. Press and **hold both buttons together** again to exit.
+4. Press and **hold both buttons together** again to exit. Your changes are saved.
 
-Menu changes apply immediately and are saved when the menu is closed.
-
-A quick press of both buttons opens the per-port settings screen instead. The long two-button hold is the menu shortcut.
+A quick press of both buttons opens the per-port settings screen instead. The long two-button hold opens the four-option menu.
 
 ## Button controls
 
@@ -98,7 +102,7 @@ The firmware is built with SDCC for the 8051 target.
    - `build/fw.bin` — firmware image.
    - `build/openws3.html` — browser-based flashing tool with the firmware bundled inside.
 
-The firmware image must remain below address `0xF400) so the WhoopStor's settings sector is preserved. Do not flash an unrestricted diagnostic build.
+The firmware image must remain below address `0xF400` so the WhoopStor's settings sector is preserved. Do not flash an unrestricted diagnostic build.
 
 ## Safety
 
