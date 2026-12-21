@@ -18,10 +18,10 @@ This guide describes the Inertia interface and its user-facing features. The ori
 The dashboard displays all six charging ports in a 3 × 2 layout.
 
 - Live battery voltage is shown for connected cells.
-- Green indicates that the charger has reported the cell fully charged.
-- Optional charge progress and internal-resistance readings can be enabled from the menu.
+- Pink indicates a battery that is still charging; green indicates that the charger has confirmed it is fully charged.
+- Optional charge progress and internal-resistance readings can be enabled from the menu and appear beneath the voltage.
 - If both optional readings are enabled, the secondary reading alternates between charge progress and internal resistance every two seconds.
-- Internal resistance is shown in milliohms (mΩ). A reading is shown as unavailable until a valid measurement is available.
+- Internal resistance is displayed in milliohms (mΩ), when a valid measurement is available.
 
 **Understanding charge progress (%)**
 
@@ -42,12 +42,10 @@ The menu contains four ON/OFF options:
 
 ### How to open and use the menu
 
-![Three-step guide showing how to open the menu, select and change an option, and exit](docs/menu-guide.svg)
-
-1. From the main screen, press and **hold both buttons together** to open the menu.
-2. **Tap the right button** to move the highlight to the next menu item.
-3. **Hold the left button** to toggle the highlighted option between ON and OFF.
-4. Press and **hold both buttons together** again to exit. Your changes are saved.
+1. **HOLD BOTH BUTTONS** — Open the menu.
+2. **PRESS VOLTAGE SET** — Move down to the next menu option.
+3. **HOLD START/STOP CURRENT SET** — Toggle the selected option ON or OFF.
+4. **HOLD BOTH BUTTONS** — Exit the menu. Your changes are saved.
 
 A quick press of both buttons opens the per-port settings screen instead. The long two-button hold opens the four-option menu.
 
@@ -57,12 +55,12 @@ A quick press of both buttons opens the per-port settings screen instead. The lo
 
 | Action | Function |
 | --- | --- |
-| Left button — tap | Increase charging current by 0.1 A. |
-| Right button — tap | Cycle the target-voltage preset. |
-| Right button — hold | Switch between the charging settings screen and six-port dashboard. |
-| Left button — hold | Start or stop charging. |
-| Both buttons — quick press | Open per-port settings. |
-| Both buttons — hold | Open the four-option settings menu. |
+| PRESS START/STOP CURRENT SET | Increase charging current by 0.1 A. |
+| PRESS VOLTAGE SET | Cycle the target-voltage preset. |
+| HOLD VOLTAGE SET | Switch between the charging settings screen and six-port dashboard. |
+| HOLD START/STOP CURRENT SET | Start or stop charging. |
+| PRESS BOTH BUTTONS | Open per-port settings. |
+| HOLD BOTH BUTTONS | Open the four-option settings menu. |
 
 Current and target voltage can only be changed while charging is stopped.
 
@@ -70,9 +68,9 @@ Current and target voltage can only be changed while charging is stopped.
 
 | Action | Function |
 | --- | --- |
-| Right button — tap | Move to the next option. |
-| Left button — hold | Toggle the selected option ON/OFF. |
-| Both buttons — hold | Exit the menu and save changes. |
+| PRESS VOLTAGE SET | Move to the next option. |
+| HOLD START/STOP CURRENT SET | Toggle the selected option ON/OFF. |
+| HOLD BOTH BUTTONS | Exit the menu and save changes. |
 
 ## Building on Windows 11
 
