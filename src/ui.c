@@ -499,18 +499,20 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
                 item_count++;
             }
             if (item_count) {
+                uint8_t slot = 0;
                 item = (uint8_t)(item % item_count);
                 if (s->charge_progress) {
-                    if (!item) scopy(extra, progress);
-                    else item--;
+                    if (item == slot) scopy(extra, progress);
+                    slot++;
                 }
-                if (item < item_count && s->cell_resistance) {
-                    if (!item) scopy(extra, ir_text);
-                    else item--;
+                if (s->cell_resistance) {
+                    if (item == slot) scopy(extra, ir_text);
+                    slot++;
                 }
-                if (item < item_count && s->charging_current &&
-                    s->state[k] == PS_CHARGE)
-                    scopy(extra, current_text);
+                if (s->charging_current && s->state[k] == PS_CHARGE) {
+                    if (item == slot) scopy(extra, current_text);
+                    slot++;
+                }
             }
             extra[8] = 0;
         }
