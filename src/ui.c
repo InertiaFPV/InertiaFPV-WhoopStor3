@@ -224,7 +224,7 @@ static void iw_settings_panel(uint8_t right, const char *value, uint16_t color)
     iw_settings_text(right, value);
 }
 
-/* Four-panel Inertia settings menu.  The cache avoids repainting unchanged panels. */
+/* Five-option Inertia settings menu.  The cache avoids repainting unchanged rows. */
 static uint8_t XD iw_menu_selected;
 static uint8_t XD iw_menu_values;
 
