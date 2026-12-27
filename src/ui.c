@@ -458,6 +458,9 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
         static char XD progress[10];
         static char XD ir_text[10];
         static char XD current_text[10];
+        static char XD current_cache[NPORTS][10];
+        static uint32_t XD current_at[NPORTS];
+        static uint8_t XD current_valid[NPORTS];
         static char XD extra[10];
         uint8_t has_voltage, has_extra;
         uint16_t mv = cal_port_mv(s->v[k]);
@@ -492,12 +495,8 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
                 ir_text[n] = 0;
                 item_count++;
             }
-            if (s->charging_current && s->state[k] == PS_CHARGE) {
-                current_text[0] = 'I'; current_text[1] = ':';
-                n = (uint8_t)(fmt_a2(current_text + 2, cal_port_ma(s->i[k])) + 2u);
-                current_text[n] = 0;
+            if (s->charging_current && s->state[k] == PS_CHARGE)
                 item_count++;
-            }
             if (item_count) {
                 uint8_t slot = 0;
                 item = (uint8_t)(item % item_count);
@@ -510,7 +509,19 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
                     slot++;
                 }
                 if (s->charging_current && s->state[k] == PS_CHARGE) {
-                    if (item == slot) scopy(extra, current_text);
+                    if (item == slot) {
+                        if (!current_valid[k] ||
+                            (uint32_t)(ticker_now - current_at[k]) >= 250u) {
+                            current_text[0] = 'I'; current_text[1] = ':';
+                            n = (uint8_t)(fmt_a2(current_text + 2,
+                                      cal_port_ma(s->i[k])) + 2u);
+                            current_text[n] = 0;
+                            scopy(current_cache[k], current_text);
+                            current_at[k] = ticker_now;
+                            current_valid[k] = 1;
+                        }
+                        scopy(extra, current_cache[k]);
+                    }
                     slot++;
                 }
             }
