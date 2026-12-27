@@ -337,7 +337,7 @@ static void handle_buttons(void)
             if (ev == EV_OK) { menu_enter(); buzz_play(PAT_KEY); }
             continue;
         }
-        /* Inertia controls: short chord opens per-port settings; long chord opens the four-option menu. */
+        /* Inertia controls: short chord opens per-port settings; long chord opens the five-option menu. */
         switch (ev) {
         case EV_B1:
             if (!run) { settings.cur = cal_ma_step_up(settings.cur); buzz_play(PAT_KEY); save_later(); }
