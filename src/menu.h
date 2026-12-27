@@ -1,4 +1,4 @@
-/* Four-option Inertia settings menu. */
+/* Five-option Inertia settings menu. */
 #ifndef MENU_H
 #define MENU_H
 #include "compat.h"
