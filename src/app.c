@@ -502,6 +502,7 @@ static void ui_fill(void)
     ui.usb_off = settings.usb_off;
     ui.charge_progress = settings.charge_progress;
     ui.cell_resistance = settings.cell_resistance;
+    ui.charging_current = settings.charging_current;
     ui.ps = screen != SCR_PORTS ? 0 : portset_editing() ? 2 : 1; ui.sel = portset_port(); ui.locked = portset_locked();
     {
         static uint16_t XD peak[NPORTS];
