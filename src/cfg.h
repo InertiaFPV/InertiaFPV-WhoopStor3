@@ -7,7 +7,7 @@
 #include "board.h"
 
 #define CFG_ADDR     0x0000           /* the start of the EEPROM area: units flashed with a small one (2 KB) work too */
-#define CFG_LAYOUT   0xB6             /* B5 is migrated, preserving existing user settings */
+#define CFG_LAYOUT   0xB7             /* B5/B6 are migrated, preserving existing user settings */
 
 typedef struct {
     uint8_t cur;                      /* charge current, iu: 21..91 (0.3..1.3 A) */
@@ -21,6 +21,7 @@ typedef struct {
     uint8_t complete_sound;           /* 1 = beep when a port finishes */
     uint8_t charge_progress;          /* 1 = show progress to selected target */
     uint8_t cell_resistance;           /* 1 = show per-port resistance estimate */
+    uint8_t charging_current;          /* 1 = show live per-port charging current in the ticker */
 } cfg_t;
 
 extern cfg_t XD settings;
