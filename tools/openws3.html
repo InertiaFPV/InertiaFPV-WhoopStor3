@@ -381,7 +381,8 @@ function parse(dv) {
     plot(p3.i);
     if (entering && inDev()) { entering = false; startOutputs(); }   // only after our own Enter: never take over another host's session
   } else if (r[3] === 4) {
-    p4 = { net: six(k => (u32(8 + 4 * k) | 0) / NET_PER_MAH), vStart: six(k => u16(32 + 2 * k) * V), est: six(k => r[44 + k]) };
+    p4 = { net: six(k => (u32(8 + 4 * k) | 0) / NET_PER_MAH), vStart: six(k => u16(32 + 2 * k) * V), est: six(k => r[44 + k]),
+           rawI: six(k => u16(50 + 2 * k)) };
   } else if (r[3] === 5) {
     p5 = { base: six(k => u16(8 + 2 * k)), loaded: six(k => u16(20 + 2 * k)),
            drop: six(k => u16(32 + 2 * k)), ir: six(k => u16(44 + 2 * k)) };
@@ -916,7 +917,8 @@ function renderMonitor() {
     const st = d.state[k], sw = !!(d.sw >> k & 1);
     p.el.classList.toggle('cut', st === 6);
     showVI(p, d.v[k], d.i[k]);
-    p.meta.innerHTML = `<span class="st s${st}">${adv ? STATE[st] : STATE_TXT[st]}</span>` + (adv ? `<br>PWM ${d.duty[k]}${sw ? ' · bleed' : ''}` : '') +
+    p.meta.innerHTML = `<span class="st s${st}">${adv ? STATE[st] : STATE_TXT[st]}</span>` +
+                  (adv ? `<br>Raw ADC ${p4 ? p4.rawI[k] : '…'} · filtered ${d.i[k]} · PWM ${d.duty[k]}${sw ? ' · bleed' : ''}` : '') +
                   (p4 ? '<br>' + counts(k) : '');
     p.lim.textContent = st === 2 && p2 ? 'setpoint ' + amps(p2.want[k]) + ' · ' + ((p2.gate[k] & 3) === 2 ? 'limiter: waiting' : p2.gate[k] & 3 ? 'limiter: held' : 'not limited')
                                        : 'setpoint - (not charging)';
