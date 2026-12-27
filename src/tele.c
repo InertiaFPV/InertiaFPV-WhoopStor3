@@ -7,6 +7,7 @@
 #include "usb.h"
 #include "hal.h"
 #include "adc.h"
+#include "ports.h"
 #include "cfg.h"
 #include "limits.h"
 #include "portset.h"
@@ -70,6 +71,7 @@ static void tele_charge(uint8_t ph, uint32_t ms) REENT
             tele_put32(b, 8 + 4 * k, (uint32_t)ctx.out->net[k]);
             tele_put16(b, 32 + 2 * k, ctx.out->v_start[k]);
             b[44 + k] = ctx.out->est[k];
+            tele_put16(b, 50 + 2 * k, adc_raw(port_i_ch(k))); /* raw current ADC count, before filtering */
         }
     }
     b[63] = tele_seq;
