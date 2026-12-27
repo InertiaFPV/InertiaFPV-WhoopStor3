@@ -38,9 +38,10 @@ static void iw_round_outline(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
     lcd_fill(x + 2, y + h - 1, w - 4, 1, color);
 }
 
-/* Redraw the cell background, then paint only the lit text pixels.
- * This keeps the text directly on the fade colour: no opaque character-cell
- * blocks, and no background pixels are repainted over the white glyphs. */
+/* Redraw the cell and its text in one efficient pass.
+ * The character background is exactly the same colour as the cell, so it
+ * blends into the tile without a contrasting block; opaque glyph drawing
+ * avoids the many tiny LCD transfers made by transparent pixel drawing. */
 static void iw_round_box_behind_text(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
                                      uint16_t color, const char *v, uint8_t vy,
                                      const char *extra, uint8_t ey)
@@ -51,13 +52,13 @@ static void iw_round_box_behind_text(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
 
     if (v[0]) {
         text_w = (uint8_t)(slen(v) * 6u);
-        lcd_text_transparent((uint8_t)(x + (w - text_w) / 2u), vy,
-                             v, 1u, 2u, 0xFFFFu);
+        lcd_text((uint8_t)(x + (w - text_w) / 2u), vy,
+                 v, 1u, 2u, IW_WHITE, color);
     }
     if (extra[0]) {
         text_w = (uint8_t)(slen(extra) * 6u);
-        lcd_text_transparent((uint8_t)(x + (w - text_w) / 2u), ey,
-                             extra, 1u, 1u, 0xFFFFu);
+        lcd_text((uint8_t)(x + (w - text_w) / 2u), ey,
+                 extra, 1u, 1u, IW_WHITE, color);
     }
 }
 
