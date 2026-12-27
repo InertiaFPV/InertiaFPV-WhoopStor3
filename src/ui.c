@@ -38,56 +38,20 @@ static void iw_round_outline(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
     lcd_fill(x + 2, y + h - 1, w - 4, 1, color);
 }
 
-/* Animate a cell's background without erasing its text.  Each scanline is
- * painted on either side of the text rectangle; lcd_text_transparent_bg()
- * then updates only the non-glyph pixels inside each text cell.  The lit
- * glyph pixels are never touched, so they cannot flicker during the fade. */
+/* Redraw an animated cell with a small fixed number of LCD operations.
+ * This is called only on animation steps; avoid per-scanline SPI updates. */
 static void iw_round_box_behind_text(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
                                      uint16_t color, const char *v, uint8_t vy,
                                      const char *extra, uint8_t ey)
 {
-    uint8_t row, left, right, rx = 0, rw = 0, active;
     uint8_t vw = (uint8_t)(slen(v) * 6u);
     uint8_t ew = (uint8_t)(slen(extra) * 6u);
 
-    for (row = 0; row < h; row++) {
-        if (row == 0u || row == (uint8_t)(h - 1u)) {
-            left = (uint8_t)(x + 2u); right = (uint8_t)(x + w - 2u);
-        } else if (row == 1u || row == (uint8_t)(h - 2u)) {
-            left = (uint8_t)(x + 1u); right = (uint8_t)(x + w - 1u);
-        } else {
-            left = x; right = (uint8_t)(x + w);
-        }
-
-        active = 0;
-        if (vw && row >= (uint8_t)(vy - y) && row < (uint8_t)(vy - y + 16u)) {
-            rx = (uint8_t)(x + (w - vw) / 2u);
-            rw = vw;
-            active = 1;
-        } else if (ew && row >= (uint8_t)(ey - y) && row < (uint8_t)(ey - y + 8u)) {
-            rx = (uint8_t)(x + (w - ew) / 2u);
-            rw = ew;
-            active = 1;
-        }
-
-        if (active) {
-            if (rx > left) lcd_fill(left, (uint8_t)(y + row), (uint8_t)(rx - left), 1u, color);
-            if ((uint8_t)(rx + rw) < right)
-                lcd_fill((uint8_t)(rx + rw), (uint8_t)(y + row),
-                         (uint8_t)(right - rx - rw), 1u, color);
-        } else {
-            lcd_fill(left, (uint8_t)(y + row), (uint8_t)(right - left), 1u, color);
-        }
-    }
-
-    if (vw) {
-        rx = (uint8_t)(x + (w - vw) / 2u);
-        lcd_text_transparent_bg(rx, vy, v, 1u, 2u, color);
-    }
-    if (ew) {
-        rx = (uint8_t)(x + (w - ew) / 2u);
-        lcd_text_transparent_bg(rx, ey, extra, 1u, 1u, color);
-    }
+    iw_round_box(x, y, w, h, color);
+    if (vw)
+        lcd_text((uint8_t)(x + (w - vw) / 2u), vy, v, 1u, 2u, IW_WHITE, color);
+    if (ew)
+        lcd_text((uint8_t)(x + (w - ew) / 2u), ey, extra, 1u, 1u, IW_WHITE, color);
 }
 
 /* Only the characters that changed are drawn: at the bus rate a whole row takes ~13 ms, a 1x2 glyph ~1 ms.  diff() finds the span
@@ -397,9 +361,10 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
         }
 
         {
-            uint16_t elapsed_phase = (uint16_t)((now - iw_anim_run_at) % 1600u);
-            uint8_t base_step = (uint8_t)(elapsed_phase / 25u);
-            uint8_t base_rem = (uint8_t)(elapsed_phase - (uint16_t)base_step * 25u);
+            /* 100 ms animation steps keep LCD traffic out of the control loop. */
+            uint16_t elapsed_phase = (uint16_t)((now - iw_anim_run_at) % 6400u);
+            uint8_t base_step = (uint8_t)(elapsed_phase / 100u);
+            uint8_t base_rem = 0u;
             for (k = 0; k < NPORTS; k++) {
                 if (s->state[k] != PS_FULL &&
                     !(s->state[k] == PS_IDLE && s->v[k] < V_DEAD))
