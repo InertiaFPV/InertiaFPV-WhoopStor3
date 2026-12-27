@@ -31,6 +31,7 @@ void cfg_validate(void)
     settings.complete_sound = cfg_valid_buzzer(settings.complete_sound);
     settings.charge_progress = settings.charge_progress == 1;
     settings.cell_resistance = settings.cell_resistance == 1;
+    settings.charging_current = settings.charging_current == 1;
     settings.theme = cfg_valid_theme(settings.theme);
     settings.ilim = cfg_valid_ilim(settings.ilim);
     settings.vmin = cfg_valid_vmin(settings.vmin);
