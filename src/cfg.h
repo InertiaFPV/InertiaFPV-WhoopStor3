@@ -1,5 +1,5 @@
 /* User settings, kept in one EEPROM page: a layout byte, then the fields of cfg_t in order.  A page without the layout byte
- * B5 is migrated; erased or unrecognised layouts give the defaults.  The app works on `settings` directly and calls cfg_save(). */
+ * B5/B6 are migrated; erased or unrecognised layouts give the defaults.  The app works on `settings` directly and calls cfg_save(). */
 #ifndef CFG_H
 #define CFG_H
 #include "compat.h"
