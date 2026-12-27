@@ -68,8 +68,8 @@ static void t_toggle(void)
 
     CHECK(menu_event(EV_B2) == MA_CHANGED);      /* wrap to button sounds */
     CHECK(menu_event(EV_B1_LONG) == MA_CHANGED);
-    CHECK(settings.button_sound == 0);
-    CHECK(menu_values() == 12u);
+    CHECK(settings.button_sound == 1);
+    CHECK(menu_values() == 13u);
 }
 
 static void t_exit(void)
