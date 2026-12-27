@@ -512,9 +512,7 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
                     if (item == slot) {
                         if (!current_valid[k] ||
                             (uint32_t)(ticker_now - current_at[k]) >= 250u) {
-                            current_text[0] = 'I'; current_text[1] = ':';
-                            n = (uint8_t)(fmt_a2(current_text + 2,
-                                      cal_port_ma(s->i[k])) + 2u);
+                            n = fmt_a2(current_text, cal_port_ma(s->i[k]));
                             current_text[n] = 0;
                             scopy(current_cache[k], current_text);
                             current_at[k] = ticker_now;
