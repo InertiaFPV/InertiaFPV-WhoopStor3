@@ -44,22 +44,22 @@ static void t_toggle(void)
     fresh();
     CHECK(menu_event(EV_B1_LONG) == MA_CHANGED);
     CHECK(settings.button_sound == 0);
-    CHECK(menu_values() == 2u);
+    CHECK(menu_values() == 18u);
 
     CHECK(menu_event(EV_B2) == MA_CHANGED);      /* charge-complete sound */
     CHECK(menu_event(EV_B1_LONG) == MA_CHANGED);
     CHECK(settings.complete_sound == 0);
-    CHECK(menu_values() == 0u);
+    CHECK(menu_values() == 16u);
 
     CHECK(menu_event(EV_B2) == MA_CHANGED);      /* charge progress */
     CHECK(menu_event(EV_B1_LONG) == MA_CHANGED);
     CHECK(settings.charge_progress == 1);
-    CHECK(menu_values() == 4u);
+    CHECK(menu_values() == 20u);
 
     CHECK(menu_event(EV_B2) == MA_CHANGED);      /* cell resistance */
     CHECK(menu_event(EV_B1_LONG) == MA_CHANGED);
     CHECK(settings.cell_resistance == 1);
-    CHECK(menu_values() == 12u);
+    CHECK(menu_values() == 28u);
 
     CHECK(menu_event(EV_B2) == MA_CHANGED);      /* charging amps */
     CHECK(menu_event(EV_B1_LONG) == MA_CHANGED);
