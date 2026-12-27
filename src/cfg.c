@@ -2,25 +2,33 @@
 #include "hal.h"
 
 #define BYTES ((uint8_t XD *)&settings)
-#define CFG_LAYOUT_OLD 0xB5u
-#define CFG_OLD_SIZE   16u
+#define CFG_LAYOUT_PREV 0xB6u
+#define CFG_LAYOUT_OLD  0xB5u
+#define CFG_PREV_SIZE   19u
+#define CFG_OLD_SIZE    16u
 
 void cfg_load(void)
 {
     uint8_t k, layout = hal_ee_read(CFG_ADDR);
     if (layout == CFG_LAYOUT) {
         for (k = 0; k < sizeof settings; k++) BYTES[k] = hal_ee_read(CFG_ADDR + 1 + k);
+    } else if (layout == CFG_LAYOUT_PREV) {
+        /* B6 stores the previous 19-byte layout; preserve it and enable the new ticker item. */
+        for (k = 0; k < CFG_PREV_SIZE; k++) BYTES[k] = hal_ee_read(CFG_ADDR + 1 + k);
+        settings.charging_current = 1;
     } else if (layout == CFG_LAYOUT_OLD) {
         /* The first 16 bytes retain the exact v0.1 configuration layout. */
         for (k = 0; k < CFG_OLD_SIZE; k++) BYTES[k] = hal_ee_read(CFG_ADDR + 1 + k);
         settings.complete_sound = settings.button_sound;
         settings.charge_progress = 0;
         settings.cell_resistance = 0;
+        settings.charging_current = 1;
     } else {
         for (k = 0; k < sizeof settings; k++) BYTES[k] = 0xFF;
+        settings.charging_current = 1;
     }
     cfg_validate();
-    if (layout == CFG_LAYOUT_OLD) cfg_save();
+    if (layout == CFG_LAYOUT_PREV || layout == CFG_LAYOUT_OLD) cfg_save();
     hal_profile_allow();
 }
 
