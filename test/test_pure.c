@@ -297,7 +297,7 @@ static void t_dbg(void)
     CHECK(!strncmp(dbg_text(1, 7), "FAN P0.7  ON", 12));
     CHECK(!strncmp(dbg_text(1, 9), "UPTIME 123 s", 12));
     CHECK(!strncmp(dbg_text(2, 4), "P4 3970 4.357", 13));
-    CHECK(!strncmp(dbg_text(3, 4), "P4  22  308 D345 CHARGE", 23));
+    CHECK(!strncmp(dbg_text(3, 4), "P4  22  322 D345 CHARGE", 23));  /* mA is now derived from the raw ADC count */
     CHECK(!strncmp(dbg_text(4, 1), "RUN 0  VOLT 1 4.35V", 19));
     CHECK(!strncmp(dbg_text(4, 2), "SET 21  300mA", 13));
     CHECK(!strncmp(dbg_text(4, 6), "PORT STATE 000200", 17));
