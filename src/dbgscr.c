@@ -57,13 +57,13 @@ const char *dbg_text(uint8_t page, uint8_t row)
         break;
     case 3:
         switch (row) {
-        case 0: rb_str("PORT I raw  mA  duty"); break;
-        case 7: rb_str("raw: counts, mA from them"); break;
+        case 0: rb_str("PORT I raw  raw mA  duty"); break;
+        case 7: rb_str("mA converted from raw ADC"); break;
         case 8: rb_str("duty 0..400, sw=bleed path"); break;
         case 9: break;
         default:
             k = (uint8_t)(row - 1);
-            rb_str("P"); rb_num(k + 1, 0); rb_ch(' '); rb_num(dbg_view.adc[port_i_ch(k)], 3); rb_ch(' '); rb_num(cal_port_ma(dbg_view.i[k]), 4);
+            rb_str("P"); rb_num(k + 1, 0); rb_ch(' '); rb_num(dbg_view.adc[port_i_ch(k)], 3); rb_ch(' '); rb_num(cal_port_ma(dbg_view.adc[port_i_ch(k)]), 4);
             rb_str(" D"); rb_num(dbg_view.duty[k], 3); rb_ch(' '); rb_str(state_name(dbg_view.state[k]));
             if (dbg_view.sw[k]) rb_str(" sw");
         }
