@@ -189,6 +189,8 @@ static uint8_t XD iw_banner;
 static uint32_t XD iw_anim_run_at;
 static uint16_t XD iw_anim_color[NPORTS];
 static uint8_t XD iw_anim_run;
+static uint32_t XD iw_ticker_at;
+static uint8_t XD iw_ticker_phase;
 static uint16_t XD iw_cell_anim[NPORTS];
 static uint8_t XD iw_has_extra[NPORTS];
 static char XD iw_text[NPORTS][10];
@@ -303,6 +305,8 @@ void ui_inertia_init(uint8_t page)
     iw_banner = 0;
     iw_anim_run = 0;
     iw_anim_run_at = 0;
+    iw_ticker_at = hal_ms();
+    iw_ticker_phase = 0;
     for (k = 0; k < NPORTS; k++) {
         iw_anim_color[k] = IW_PINK;
         iw_kind[k] = 0xFF;
@@ -447,6 +451,10 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
 
     {
     uint32_t ticker_now = hal_ms();
+    if ((uint32_t)(ticker_now - iw_ticker_at) >= 2000u) {
+        iw_ticker_at = ticker_now;
+        if (++iw_ticker_phase >= 6u) iw_ticker_phase = 0;
+    }
     for (k = 0; k < NPORTS; k++) {
         uint8_t col = k % 3, row = k / 3;
         uint8_t x0 = col == 0 ? 0 : col == 1 ? 54 : 107;
@@ -493,7 +501,9 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
             if (s->charge_progress) item_count++;
             if (s->cell_resistance) item_count++;
             if (s->charging_current && s->state[k] == PS_CHARGE) item_count++;
-            item = (uint8_t)((ticker_now / 2000u) % item_count);
+            if (item_count == 1u) item = 0u;
+            else if (item_count == 2u) item = (uint8_t)(iw_ticker_phase & 1u);
+            else item = (uint8_t)(iw_ticker_phase % 3u);
             {
                 uint8_t slot = 0;
                 if (s->charge_progress) {
