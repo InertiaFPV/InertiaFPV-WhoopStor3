@@ -38,11 +38,9 @@ static void iw_round_outline(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
     lcd_fill(x + 2, y + h - 1, w - 4, 1, color);
 }
 
-/* Redraw an animated cell using a small number of contiguous LCD transfers.
- * The previous transparent-background method opened a separate LCD window
- * for many tiny pixel runs in every glyph row.  Filling the cell once and
- * redrawing its two text lines is substantially cheaper and keeps the main
- * control loop responsive while several ports animate. */
+/* Redraw the cell background, then paint only the lit text pixels.
+ * This keeps the text directly on the fade colour: no opaque character-cell
+ * blocks, and no background pixels are repainted over the white glyphs. */
 static void iw_round_box_behind_text(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
                                      uint16_t color, const char *v, uint8_t vy,
                                      const char *extra, uint8_t ey)
@@ -53,13 +51,13 @@ static void iw_round_box_behind_text(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
 
     if (v[0]) {
         text_w = (uint8_t)(slen(v) * 6u);
-        lcd_text((uint8_t)(x + (w - text_w) / 2u), vy,
-                 v, 1u, 2u, 0xFFFFu, color);
+        lcd_text_transparent((uint8_t)(x + (w - text_w) / 2u), vy,
+                             v, 1u, 2u, 0xFFFFu);
     }
     if (extra[0]) {
         text_w = (uint8_t)(slen(extra) * 6u);
-        lcd_text((uint8_t)(x + (w - text_w) / 2u), ey,
-                 extra, 1u, 1u, 0xFFFFu, color);
+        lcd_text_transparent((uint8_t)(x + (w - text_w) / 2u), ey,
+                             extra, 1u, 1u, 0xFFFFu);
     }
 }
 
