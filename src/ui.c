@@ -53,12 +53,12 @@ static void iw_round_box_behind_text(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
     if (v[0]) {
         text_w = (uint8_t)(slen(v) * 6u);
         lcd_text((uint8_t)(x + (w - text_w) / 2u), vy,
-                 v, 1u, 2u, IW_WHITE, color);
+                 v, 1u, 2u, 0xFFFFu, color);
     }
     if (extra[0]) {
         text_w = (uint8_t)(slen(extra) * 6u);
         lcd_text((uint8_t)(x + (w - text_w) / 2u), ey,
-                 extra, 1u, 1u, IW_WHITE, color);
+                 extra, 1u, 1u, 0xFFFFu, color);
     }
 }
 
