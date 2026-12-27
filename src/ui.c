@@ -224,7 +224,7 @@ static void iw_settings_panel(uint8_t right, const char *value, uint16_t color)
     iw_settings_text(right, value);
 }
 
-/* Four-panel Inertia settings menu.  The cache avoids repainting unchanged panels. */
+/* Five-option Inertia settings menu.  The cache avoids repainting unchanged panels. */
 static uint8_t XD iw_menu_selected;
 static uint8_t XD iw_menu_values;
 
@@ -237,25 +237,26 @@ void ui_menu_init(void)
 
 void ui_menu_step(uint8_t selected, uint8_t values)
 {
-    static const CODE char *const LABELS[4] = {
-        "BUTTON SOUND", "COMPLETION SOUND", "CHARGE PROGRESS", "INTERNAL RESISTANCE"
+    static const CODE char *const LABELS[5] = {
+        "BUTTON SOUND", "COMPLETION SOUND", "CHARGE PROGRESS",
+        "INTERNAL RESISTANCE", "CHARGING CURRENT"
     };
     uint8_t k;
-    for (k = 0; k < 4; k++) {
+    for (k = 0; k < 5; k++) {
         uint8_t on = (uint8_t)((values >> k) & 1u);
-        uint8_t y = (uint8_t)(1u + 19u * k);
+        uint8_t y = (uint8_t)(1u + 15u * k);
         uint8_t redraw = (uint8_t)(iw_menu_selected != selected || iw_menu_values == 0xFFu ||
                                    ((iw_menu_values ^ values) & (1u << k)));
         uint16_t bg, fg;
         if (!redraw) continue;
         bg = k == selected ? IW_GREEN : IW_PANEL_GREY;
         fg = k == selected ? IW_BLACK : IW_WHITE;
-        iw_round_box(1, y, 158, 18, bg);
-        lcd_text(10, (uint8_t)(y + 6), LABELS[k], 1, 1, fg, bg);
+        iw_round_box(1, y, 158, 14, bg);
+        lcd_text(10, (uint8_t)(y + 3), LABELS[k], 1, 1, fg, bg);
         {
             const char *state = on ? "ON" : "OFF";
             uint8_t state_w = (uint8_t)(slen(state) * 6u);
-            lcd_text((uint8_t)(156u - state_w), (uint8_t)(y + 6), state, 1, 1, fg, bg);
+            lcd_text((uint8_t)(156u - state_w), (uint8_t)(y + 3), state, 1, 1, fg, bg);
         }
     }
     iw_menu_selected = selected;
@@ -456,6 +457,7 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
         static char XD v[10];
         static char XD progress[10];
         static char XD ir_text[10];
+        static char XD current_text[10];
         static char XD extra[10];
         uint8_t has_voltage, has_extra;
         uint16_t mv = cal_port_mv(s->v[k]);
@@ -466,16 +468,20 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
         else kind = 1;
 
         v[0] = v[1] = v[2] = v[3] = v[4] = v[5] = v[6] = v[7] = v[8] = v[9] = 0;
-        progress[0] = ir_text[0] = extra[0] = 0;
+        progress[0] = ir_text[0] = current_text[0] = extra[0] = 0;
         if (kind == 1 || kind == 2 || (kind == 3 && s->v[k] >= V_DEAD))
             fmt_v2(v, mv);
         has_voltage = v[0] != 0;
-        has_extra = (uint8_t)(has_voltage && (s->charge_progress || s->cell_resistance));
+        has_extra = (uint8_t)(has_voltage &&
+                    (s->charge_progress || s->cell_resistance ||
+                     (s->charging_current && s->state[k] == PS_CHARGE)));
         if (has_extra) {
-            uint8_t n;
+            uint8_t n, item_count = 0;
+            uint8_t item = (uint8_t)((ticker_now / 2000u) & 0xFFu);
             if (s->charge_progress) {
                 n = fmt_u(progress, s->progress[k]);
                 progress[n++] = '%'; progress[n] = 0;
+                item_count++;
             }
             if (s->cell_resistance) {
                 n = 0;
@@ -484,12 +490,29 @@ void ui_inertia_step(const ui_state_t *s, uint8_t page)
                     ir_text[n++] = '-'; ir_text[n++] = '-'; ir_text[n++] = '-';
                 } else n = (uint8_t)(fmt_u(ir_text + n, s->ir_mohm[k]) + n);
                 ir_text[n] = 0;
+                item_count++;
             }
-            if (s->charge_progress && s->cell_resistance)
-                scopy(extra, ((ticker_now / 2000u) & 1u) ? ir_text : progress);
-            else if (s->charge_progress) scopy(extra, progress);
-            else scopy(extra, ir_text);
-            extra[6] = 0;
+            if (s->charging_current && s->state[k] == PS_CHARGE) {
+                current_text[0] = 'I'; current_text[1] = ':';
+                n = (uint8_t)(fmt_a2(current_text + 2, cal_port_ma(s->i[k])) + 2u);
+                current_text[n] = 0;
+                item_count++;
+            }
+            if (item_count) {
+                item = (uint8_t)(item % item_count);
+                if (s->charge_progress) {
+                    if (!item) scopy(extra, progress);
+                    else item--;
+                }
+                if (item < item_count && s->cell_resistance) {
+                    if (!item) scopy(extra, ir_text);
+                    else item--;
+                }
+                if (item < item_count && s->charging_current &&
+                    s->state[k] == PS_CHARGE)
+                    scopy(extra, current_text);
+            }
+            extra[8] = 0;
         }
 
         if (iw_has_extra[k] != has_extra) {
